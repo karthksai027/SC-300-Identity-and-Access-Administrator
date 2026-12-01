@@ -87,7 +87,7 @@
 	        }
 
 #Start logging script output
-    Start-Transcript -Path "$Env:Temp\$ScriptName.log" -Force
+    Start-Transcript -Path "$Temp\$ScriptName.log" -Force
 
 #Write information to the screen
     Write-Host "$($NewLine)"
@@ -184,21 +184,13 @@
                 @{Name="AccountPassword"; Expression={ (ConvertTo-SecureString -String $InitialPassword -AsPlainText -Force)}},`
                 @{Name="OfficePhone"; Expression={$_.TelephoneNumber}},`
                 @{Name="Company"; Expression={$Company}},`
-                @{Name="Department"; Expression={$null}},`
-                @{Name="Title"; Expression={$null}},`
+                @{Name="Department"; Expression={$Departments[(Get-Random -Maximum $Departments.Count)].Item("Name") | Get-Random -Count 1}},`
+                @{Name="Title"; Expression={$Departments[(Get-Random -Maximum $Departments.Count)].Item("Positions") | Get-Random -Count 1}},`
                 @{Name="EmployeeID"; Expression={"$($_.Country)-$((Get-Random -Minimum 0 -Maximum 99999).ToString('000000'))"}},`
                 @{Name="BirthDate"; Expression={$_.Birthday}},`
                 @{Name="Gender"; Expression={"$($_.Gender.SubString(0,1).ToUpper())$($_.Gender.Substring(1).ToLower())"}},`
                 @{Name="Enabled"; Expression={$True}},`
                 @{Name="PasswordNeverExpires"; Expression={$True}}
-
-            #Pick the department once per user so the title comes from that same department
-            ForEach ($User In $Users)
-                {
-                    $UserDepartment = $Departments | Get-Random
-                    $User.Department = $UserDepartment.Name
-                    $User.Title = $UserDepartment.Positions | Get-Random
-                }
          
             ForEach ($Department In $Departments.Name)
                 {
@@ -218,7 +210,7 @@
                         }
                     Else
                         {
-                            $CountryOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.Country)`"" -SearchBase $UserOU.DistinguishedName -SearchScope OneLevel -Server $Server
+                            $CountryOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.Country)`"" -Server $Server
                         }
    
                     If (!(Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -Server $Server -ErrorAction SilentlyContinue))
@@ -228,7 +220,7 @@
                         }
                     Else
                         {
-                            $StateOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -SearchScope OneLevel -Server $Server
+                            $StateOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -Server $Server
                         }
                
                     $DestinationOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -Server $Server
@@ -243,7 +235,7 @@
             ForEach ($Department In $Departments.Name)
                 {
                     $DepartmentManager = Get-ADUser -Filter {(Title -eq "Manager") -and (Department -eq $Department)} -Server $Server | Sort-Object | Select-Object -First 1
-                    $SetDepartmentManager = Get-ADUser -Filter {(Department -eq $Department)} -Server $Server | Set-ADUser -Manager $DepartmentManager -Server $Server -Verbose
+                    $SetDepartmentManager = Get-ADUser -Filter {(Department -eq $Department)} | Set-ADUser -Manager $DepartmentManager -Verbose
                 }
 
             Write-Host ""
