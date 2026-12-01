@@ -218,7 +218,7 @@
                         }
                     Else
                         {
-                            $CountryOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.Country)`"" -Server $Server
+                            $CountryOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.Country)`"" -SearchBase $UserOU.DistinguishedName -SearchScope OneLevel -Server $Server
                         }
    
                     If (!(Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -Server $Server -ErrorAction SilentlyContinue))
@@ -228,7 +228,7 @@
                         }
                     Else
                         {
-                            $StateOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -Server $Server
+                            $StateOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -SearchScope OneLevel -Server $Server
                         }
                
                     $DestinationOU = Get-ADOrganizationalUnit -Filter "Name -eq `"$($User.State)`"" -SearchBase $CountryOU.DistinguishedName -Server $Server
@@ -243,7 +243,7 @@
             ForEach ($Department In $Departments.Name)
                 {
                     $DepartmentManager = Get-ADUser -Filter {(Title -eq "Manager") -and (Department -eq $Department)} -Server $Server | Sort-Object | Select-Object -First 1
-                    $SetDepartmentManager = Get-ADUser -Filter {(Department -eq $Department)} | Set-ADUser -Manager $DepartmentManager -Verbose
+                    $SetDepartmentManager = Get-ADUser -Filter {(Department -eq $Department)} -Server $Server | Set-ADUser -Manager $DepartmentManager -Server $Server -Verbose
                 }
 
             Write-Host ""
