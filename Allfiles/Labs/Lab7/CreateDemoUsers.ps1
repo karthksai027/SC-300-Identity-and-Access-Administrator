@@ -87,7 +87,7 @@
 	        }
 
 #Start logging script output
-    Start-Transcript -Path "$Temp\$ScriptName.log" -Force
+    Start-Transcript -Path "$Env:Temp\$ScriptName.log" -Force
 
 #Write information to the screen
     Write-Host "$($NewLine)"
